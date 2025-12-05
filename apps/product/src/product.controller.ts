@@ -1,5 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { ProductService } from './product.service';
+import { MessagePattern } from '@nestjs/microservices';
 
 @Controller()
 export class ProductController {
@@ -9,4 +10,10 @@ export class ProductController {
   getHello(): string {
     return this.productService.getHello();
   }
+
+  @MessagePattern('product.created')
+  handleProductCreatedMessage(product: any) {
+    console.log('Received product created message:', product);
+    // Handle the product created event (e.g., save to database)
+  } 
 }
