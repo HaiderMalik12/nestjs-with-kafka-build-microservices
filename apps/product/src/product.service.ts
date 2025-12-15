@@ -8,9 +8,9 @@ export class ProductService {
   constructor(
     private prisma: PrismaService
   ) {}
- async deleteProduct(payload: { id: string; }) {
+ async deleteProduct(productId) {
     return this.prisma.product.delete({
-      where: { id: payload.id },
+      where: { id: productId },
     });
   }
   async updateProduct(payload: UpdateProductDTO) {

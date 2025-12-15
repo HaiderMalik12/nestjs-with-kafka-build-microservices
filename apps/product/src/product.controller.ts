@@ -10,7 +10,6 @@ export class ProductController {
 
   @MessagePattern('product.created')
   handleProductCreatedMessage(product: CreateProductDTO) {
-    console.log('Received product created message:', product);
     return this.productService.createProduct(product);
   } 
 
@@ -20,7 +19,7 @@ export class ProductController {
   } 
 
    @MessagePattern('product.deleted')
-  handleProductDeletedMessage(payload : {id: string}) {
-    return this.productService.deleteProduct(payload);
+  handleProductDeletedMessage(productId: string) {
+    return this.productService.deleteProduct(productId);
   } 
 }
