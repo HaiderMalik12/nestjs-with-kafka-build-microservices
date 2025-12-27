@@ -38,11 +38,14 @@ export class ProductProducerService implements OnModuleInit {
       );
     }
   }
-  async emitUpdateProduct(productId: string, updateProductDTO: UpdateProductDTO) {
+  async emitUpdateProduct(
+    productId: string,
+    updateProductDTO: UpdateProductDTO,
+  ) {
     try {
       await this.kafkaClient.emit('product.updated', {
         ...updateProductDTO,
-         id: productId,
+        id: productId,
       });
     } catch (error) {
       console.error('Error emitting product update event:', error);
