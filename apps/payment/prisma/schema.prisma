@@ -1,0 +1,45 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output = "../src/generated/prisma-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PaymentStatus {
+  PENDING
+  REQUIRES_ACTION
+  SUCCEEDED
+  FAILED
+  CANCELED
+}
+
+model Payment {
+  id         String   @id @default(cuid())
+  orderId    String
+  amount     Decimal @db.Decimal(10, 2)
+  status     PaymentStatus @default(PENDING)
+  currency   String
+
+  provider    String
+  stripePaymentIntentId String?
+  clientSecret String?
+
+  transactionRef String?
+  errorMessage   String?
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+
+  @@unique([orderId])
+  @@index([status])
+} 
