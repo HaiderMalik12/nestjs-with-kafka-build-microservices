@@ -59,3 +59,4 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
 /apps/order/src/generated/prisma-client
 /apps/product/src/generated/prisma-client
+/apps/payment/src/generated/prisma-client

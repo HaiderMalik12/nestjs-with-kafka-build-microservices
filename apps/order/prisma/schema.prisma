@@ -19,6 +19,8 @@ enum OrderStatus {
   PENDING
   COMPLETED
   CANCELED
+  PAID
+  FAILED
 }
 
 model Order {

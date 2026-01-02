@@ -15,8 +15,11 @@ export class OrderProducerController {
   @Post()
   async createOrder(@Body() createOrderDto: CreateOrderDTO) {
     try {
-      await this.orderProducerService.sendOrderCreationMessage(createOrderDto);
-      return { message: 'Order created successfully' };
+      const order =
+        await this.orderProducerService.sendOrderCreationMessage(
+          createOrderDto,
+        );
+      return order;
     } catch (error) {
       console.error('Error creating order:', error);
       throw new InternalServerErrorException('Failed to create order');

@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Inject,
   Injectable,
+  NotFoundException,
   OnModuleInit,
 } from '@nestjs/common';
 import { PrismaService } from './prisma/prisma.service';
@@ -153,5 +154,59 @@ export class OrderService implements OnModuleInit {
         ids: productIds,
       }),
     );
+  }
+  async markOrderAsPaid(orderId: string, status: OrderStatus) {
+    const order = await this.prismaService.order.findUniqueOrThrow({
+      where: { id: orderId },
+    });
+
+    if (order.status === OrderStatus.PAID) {
+      throw new NotFoundException('Order is already marked as paid');
+    }
+
+    if (order.status === OrderStatus.CANCELED) {
+      throw new BadRequestException('Cannot mark a canceled order as paid');
+    }
+
+    return this.prismaService.order.update({
+      where: { id: orderId },
+      data: { status: OrderStatus.PAID },
+    });
+  }
+
+  async cancelOrderAndReleaseStock(orderId: string, status: OrderStatus) {
+    const order = await this.prismaService.order.findUniqueOrThrow({
+      where: { id: orderId },
+      include: { items: true },
+    });
+
+    if (order.status === OrderStatus.CANCELED) {
+      throw new BadRequestException('Order is already canceled');
+    }
+
+    if (order.status === OrderStatus.PAID) {
+      throw new BadRequestException('Cannot cancel a paid order');
+    }
+
+    return this.prismaService.$transaction(async (tx) => {
+      try {
+        const canceledOrder = await tx.order.update({
+          where: { id: orderId },
+          data: { status: status },
+        });
+
+        await this.incrementStock(
+          order.items.map((item) => ({
+            productId: item.productId,
+            quantity: item.quantity,
+          })),
+        );
+
+        return canceledOrder;
+      } catch (error) {
+        console.error('Error canceling order:', error);
+        throw error;
+      }
+    });
   }
 }
